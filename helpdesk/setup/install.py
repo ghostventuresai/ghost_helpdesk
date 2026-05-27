@@ -201,7 +201,7 @@ def add_agent_manager_permissions():
     doc_to_permissions = {
         "Email Account": ["create", "delete", "write"],
         "File": ["create", "delete", "write"],
-        "Contact": ["create", "delete", "write"],
+        "Contact": ["create", "delete", "write", "select"],
         "Communication": ["create", "delete", "write"],
         "User Invitation": ["create", "write"],
         "Role": [],
@@ -260,6 +260,24 @@ def get_custom_fields():
                 "label": "Unassign Condition JSON",
                 "insert_after": "unassign_condition",
                 "depends_on": "eval: doc.unassign_condition_json",
+            },
+        ],
+        "User Invitation": [
+            {
+                "fieldname": "contact",
+                "label": "Contact",
+                "fieldtype": "Link",
+                "options": "Contact",
+                "insert_after": "roles",
+                "set_only_once": 1,
+            },
+            {
+                "fieldname": "customer",
+                "label": "Customer",
+                "fieldtype": "Link",
+                "options": "HD Customer",
+                "insert_after": "contact",
+                "set_only_once": 1,
             },
         ],
     }

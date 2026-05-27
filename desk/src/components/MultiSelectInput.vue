@@ -107,6 +107,7 @@ const props = defineProps({
     type: Function,
     default: (value) => `${value} is an Invalid value`,
   },
+  variant: { type: String, default: "subtle" },
 });
 
 const values = defineModel();
@@ -137,7 +138,7 @@ watchDebounced(
     text.value = val;
     reload(val);
   },
-  { debounce: 400, immediate: true }
+  { debounce: 250, immediate: true }
 );
 
 const filterOptions = createResource({

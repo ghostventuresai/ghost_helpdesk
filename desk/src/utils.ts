@@ -1,3 +1,4 @@
+import { useAuthStore } from "@/stores/auth";
 import type { DropdownOption } from "@/types";
 import { useClipboard } from "@vueuse/core";
 import { FeatherIcon, call, dayjsLocal, toast, useFileUpload } from "frappe-ui";
@@ -769,7 +770,7 @@ export function parseApiOptions(
 }
 
 export function openContact(name: string) {
-  const url = window.location.origin + "/app/contact/" + name;
+  const url = window.location.origin + "/helpdesk/contacts/" + name;
   window.open(url, "_blank");
 }
 
@@ -801,12 +802,12 @@ export function stripEmailColors(html: string): string {
     else el.removeAttribute("style");
   });
 
-  div.querySelectorAll("[bgcolor]").forEach((el) =>
-    el.removeAttribute("bgcolor")
-  );
-  div.querySelectorAll("font[color]").forEach((el) =>
-    el.removeAttribute("color")
-  );
+  div
+    .querySelectorAll("[bgcolor]")
+    .forEach((el) => el.removeAttribute("bgcolor"));
+  div
+    .querySelectorAll("font[color]")
+    .forEach((el) => el.removeAttribute("color"));
 
   return div.innerHTML;
 }
@@ -820,8 +821,7 @@ export const dataTheme = ref<string>(
 
 if (typeof window !== "undefined") {
   new MutationObserver(() => {
-    const next =
-      document.documentElement.getAttribute("data-theme") || "light";
+    const next = document.documentElement.getAttribute("data-theme") || "light";
     if (next !== dataTheme.value) dataTheme.value = next;
   }).observe(document.documentElement, {
     attributes: true,
@@ -834,8 +834,64 @@ export function buildPercentageChange(value: number | null) {
     return { icon: "arrow-right", value: "0", color: "text-ink-gray-5" };
   }
   return {
-    icon: value > 0 ? "arrow-up-right" : value < 0 ? "arrow-down-left" : "arrow-right",
+    icon:
+      value > 0
+        ? "arrow-up-right"
+        : value < 0
+        ? "arrow-down-left"
+        : "arrow-right",
     value: value > 0 ? `+${value}` : value,
-    color: value > 0 ? "text-ink-red-4" : value < 0 ? "text-ink-green-3" : "text-ink-gray-5",
+    color:
+      value > 0
+        ? "text-ink-red-4"
+        : value < 0
+        ? "text-ink-green-3"
+        : "text-ink-gray-5",
   };
+}
+
+export function hasPermission() {
+  const authStore = useAuthStore();
+  return authStore.isAdmin || authStore.isManager;
+}
+
+export function getErrorMessage(
+  error: any,
+  showToast: boolean = false
+): string {
+  const msg = error.exc_type
+    ? (error.messages || error.message || []).join(", ")
+    : error.message;
+  if (showToast) {
+    toast.error(msg);
+  }
+  return msg;
+}
+const emailsToStr = (emails: readonly string[]) => emails.join(", ");
+
+export function handleInviteUserSuccess(
+  data: Record<
+    | "disabled_user_emails"
+    | "accepted_invite_emails"
+    | "pending_invite_emails"
+    | "invited_emails",
+    string[]
+  >
+) {
+  let emailsStr = emailsToStr(data.invited_emails);
+  if (emailsStr.trim() !== "") {
+    toast.success(`${emailsStr} invited successfully`);
+  }
+  emailsStr = emailsToStr(data.disabled_user_emails);
+  if (emailsStr.trim() !== "") {
+    toast.info(`${emailsStr} already present and disabled`);
+  }
+  emailsStr = emailsToStr(data.pending_invite_emails);
+  if (emailsStr.trim() !== "") {
+    toast.info(`${emailsStr} already invited`);
+  }
+  emailsStr = emailsToStr(data.accepted_invite_emails);
+  if (emailsStr.trim() !== "") {
+    toast.info(`${emailsStr} already present`);
+  }
 }

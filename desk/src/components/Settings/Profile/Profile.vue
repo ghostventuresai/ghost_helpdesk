@@ -169,14 +169,7 @@
               {{ __("Change timezone of the application.") }}
             </span>
           </div>
-          <Autocomplete
-            :model-value="user.doc?.time_zone"
-            @update:modelValue="updateTimezone"
-            class="w-40"
-            :options="timezoneOptions"
-            size="sm"
-            placeholder="Select Timezone"
-          />
+          <TimezoneControl label="Timezone" v-model="timezone" class="!w-40" />
         </div>
       </div>
     </template>
@@ -188,6 +181,12 @@
 </template>
 
 <script setup lang="ts">
+import Link from "@/components/frappe-ui/Link.vue";
+import SettingsLayoutBase from "@/components/layouts/SettingsLayoutBase.vue";
+import TimezoneControl from "@/components/TimezoneControl.vue";
+import { useAuthStore } from "@/stores/auth";
+import { __ } from "@/translation";
+import { HDAgent } from "@/types/doctypes";
 import { computed, nextTick, ref, watch, useTemplateRef } from "vue";
 import {
   Avatar,
@@ -199,16 +198,34 @@ import {
   createDocumentResource,
   createResource,
 } from "frappe-ui";
-import { __ } from "@/translation";
-import { useAuthStore } from "@/stores/auth";
-import EditIcon from "~icons/lucide/edit";
-const emit = defineEmits(["updateStep"]);
-
+import { computed, ref } from "vue";
+import CameraIcon from "~icons/lucide/camera";
+import { disableSettingModalOutsideClick } from "../settingsModal";
 import ChangePasswordModal from "./components/ChangePasswordModal.vue";
 import { disableSettingModalOutsideClick } from "../settingsModal";
+import EditIcon from "~icons/lucide/edit";
+const emit = defineEmits(["updateStep"]);
 import SettingsLayoutBase from "@/components/layouts/SettingsLayoutBase.vue";
+import Link from "@/components/frappe-ui/Link.vue";
+import { HDAgent } from "@/types/doctypes";
 import UnsavedBadge from "@/components/UnsavedBadge.vue";
+const auth = useAuthStore();
+const profile = ref({
+  fullName: auth.userName,
+  userImage: auth.userImage,
+  firstName: auth.userFirstName,
+  lastName: auth.userLastName,
+});
+
+
+
 const showChangePasswordModal = ref(false);
+const language = ref(auth.language);
+const timezone = ref(auth.timezone);
+const isLanguageChanged = computed(() => {
+  return language.value !== auth?.language;
+  },
+});
 
 const { userId } = useAuthStore();
 const user = createDocumentResource({ doctype: "User", name: userId });
