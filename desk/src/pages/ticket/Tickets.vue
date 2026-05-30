@@ -15,7 +15,7 @@
           class="inline-flex"
           :to="{ name: isCustomerPortal ? 'TicketNew' : 'TicketAgentNew' }"
         >
-          <Button label="Create" theme="gray" variant="solid">
+          <Button :label="__('Create')" theme="gray" variant="solid">
             <template #prefix>
               <LucidePlus class="h-4 w-4" />
             </template>
@@ -518,7 +518,7 @@ const viewActions = (view) => {
             theme: "red",
             onClick: () => {
               $dialog({
-                title: __("Delete {0}", [_view.label]),
+                title: __("Delete {0}", _view.label),
                 message:
                   __("Are you sure you want to delete this view?") +
                   (_view.public
@@ -631,7 +631,7 @@ function handleView(viewInfo, action) {
 }
 
 function handleSuccess(msg = __("created")) {
-  toast.success(__("View {0}", [msg]));
+  toast.success(__("View {0}", msg));
   resetState();
 }
 function resetState() {
